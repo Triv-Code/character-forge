@@ -6,9 +6,7 @@
 // spells.
 //
 // One file per content kind, mirroring the tables the real content will live in.
-// The shapes are a first draft, not a decision. Every property the content types in
-// ../types.ts don't declare yet is a type error, and those errors are the to-do list. Rename
-// or restructure anything; the tests only look at the CharacterSheet.
+// Each object is checked against its content type in ../types.ts with `satisfies`.
 
 import type { Content } from '../types'
 import { criminal, soldier } from './backgrounds'
