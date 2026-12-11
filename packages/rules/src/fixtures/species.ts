@@ -62,10 +62,10 @@ export const dwarf = {
 
 // Each lineage's spells: a cantrip at character level 1, then spells at levels 3 and 5. All use
 // the spellcasting ability picked in 'elf-spellcasting-ability'.
-const lineageSpell = (spellId: string, fromLevel: number) => ({
+const lineageSpell = (spellId: string, minCharacterLevel: number) => ({
   type: 'spell' as const,
   spellId,
-  fromLevel,
+  minCharacterLevel,
   abilityChoiceId: 'elf-spellcasting-ability',
 })
 

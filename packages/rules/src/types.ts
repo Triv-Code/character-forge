@@ -1,12 +1,11 @@
 // Domain types for the rules engine.
 //
 // Three kinds of type live here:
-//   1. Vocabulary (ABILITIES/Ability, SKILLS/Skill): fixed SRD lists. Done.
-//   2. Contracts the tests use (CharacterChoices, LevelUp, CharacterSheet): the input and output
-//      of deriveCharacter. Drafted so the tests can exist; change them if you disagree.
-//   3. Content shapes (Grant, Species, CharacterClass, ...): YOURS to design. They are shells
-//      for now. `npm run typecheck` reports every property the fixtures use that these shells
-//      don't declare yet; that list is your to-do list.
+//   1. Vocabulary (ABILITIES/Ability, SKILLS/Skill): fixed SRD lists.
+//   2. Contracts (CharacterChoices, LevelUp, CharacterSheet): what the player chose, which is
+//      saved, and the sheet deriveCharacter computes from it, which never is.
+//   3. Content (Grant, Feature, Species, CharacterClass, ...): the shape of rules data, as
+//      written in the fixtures now and the database seeds later.
 
 // ---------------------------------------------------------------------------------------------
 // 1. Vocabulary
@@ -102,19 +101,30 @@ export type CharacterSheet = {
 }
 
 // ---------------------------------------------------------------------------------------------
-// 3. Content: yours to design
+// 3. Content: the shape of rules data
 // ---------------------------------------------------------------------------------------------
 
 /**
- * One thing a piece of content grants the character: a proficiency, a speed, a feat, a choice...
- * Starting point from the original plan. The fixtures need more kinds than this (and `choose` needs more
- * fields); see the ones they use.
+ * One thing a piece of content grants the character: a proficiency, a feat, a spell, a choice...
+ * A discriminated union: `type` says which kind it is, and `switch (grant.type)` narrows to it.
+ * A `choose` grant offers options, each carrying its own grants; the player's pick is saved in
+ * `picks` under the choice's `id`. Agreed in decision 0008.
  */
 export type Grant =
   | { type: 'abilityBonus'; ability: Ability; amount: number }
-  | { type: 'proficiency'; category: 'skill' | 'armor' | 'weapon'; id: string }
-  | { type: 'choose'; id: string; count: number; from: string[] }
-  | { type: 'speed'; value: number }
+  | { type: 'proficiency'; category: 'skill' | 'armor' | 'weapon' | 'savingThrow'; id: string }
+  | {
+      type: 'choose'
+      id: string
+      count: number
+      options: { id: string; grants: Grant[] }[]
+      maxPerOption?: number
+    }
+  | { type: 'feat'; featId: string }
+  | { type: 'darkvision'; range: number }
+  | { type: 'speedBonus'; amount: number }
+  | { type: 'spell'; spellId: string; minCharacterLevel: number; abilityChoiceId: string }
+  | { type: 'hpPerLevel'; amount: number }
 
 /**
  * A named, described piece of content that grants things: a species trait (Darkvision), a class
@@ -130,31 +140,30 @@ export type Feature = {
 export type Species = {
   id: string
   name: string
-  // TODO(Jacob)
+  speed: number
+  traits: Feature[]
 }
 
 export type CharacterClass = {
   id: string
   name: string
-  // TODO(Jacob)
+  levels: { level: number; features: Feature[] }[]
+  coreTraits: Grant[]
+  hitDie: 6 | 8 | 10 | 12
 }
 
 export type Background = {
   id: string
   name: string
-  // TODO(Jacob)
+  grants: Grant[]
 }
 
-export type Feat = {
-  id: string
-  name: string
-  // TODO(Jacob)
-}
+export type Feat = Feature & { id: string; category: 'origin' }
 
 export type Spell = {
   id: string
   name: string
-  // TODO(Jacob)
+  level: number
 }
 
 export type Content = {
