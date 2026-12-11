@@ -1,0 +1,5 @@
+{
+  "extends": "../../tsconfig.base.json",
+  // No "DOM" in lib (inherited): the rules engine cannot touch the browser, by construction.
+  "include": ["src"]
+}

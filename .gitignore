@@ -1,0 +1,12 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.eslintcache
+.env
+.DS_Store
+
+# Private planning notes (kept local, like the hub)
+CLAUDE.md
+brief.md
+learning-path.md

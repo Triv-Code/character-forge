@@ -1,0 +1,30 @@
+{
+  // Shared compiler settings. Each package's tsconfig.json "extends" this file.
+  "compilerOptions": {
+    // Which JavaScript to emit and which built-in APIs exist (Array.prototype.findLast, etc.).
+    "target": "ES2024",
+    "lib": ["ES2024"],
+
+    // How imports are resolved. "Bundler" matches Vite: extensionless relative imports work.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+
+    // The strictness we want:
+    "strict": true, // strictNullChecks, noImplicitAny and friends
+    "noUncheckedIndexedAccess": true, // record[key] is `T | undefined`, so missing ids must be handled
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Imports of types must say `import type`, so tools that strip types file by file
+    // (Vite, Vitest) never have to guess.
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+
+    // We only type-check; Vite and Vitest do the compiling.
+    "noEmit": true,
+    "skipLibCheck": true,
+
+    // No ambient @types/* globals unless a package opts in.
+    "types": []
+  }
+}
