@@ -1,0 +1,28 @@
+# Local Postgres for development. Start: `npm run db:up`. Stop: `npm run db:down`.
+# The API joins this file in step 3.
+services:
+  db:
+    # Major version 18 matches Neon's default for new projects. Neon always runs the newest
+    # minor release (18.x), so tracking the major tag keeps us in step with production.
+    # Debian-based, not -alpine: Alpine's C library sorts text differently from Neon's.
+    image: postgres:18
+    environment:
+      # Local-only credentials. Production uses Neon's connection string from an env var.
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: forge
+      POSTGRES_DB: character_forge
+    ports:
+      # host:container. Your Mac's localhost:5432 forwards to port 5432 inside the container.
+      - '5432:5432'
+    volumes:
+      # Named volume: data survives `docker compose down` and container rebuilds.
+      # Postgres 18 images keep data under /var/lib/postgresql/18/, so mount the parent.
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U forge -d character_forge']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  pgdata:

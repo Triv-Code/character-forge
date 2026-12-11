@@ -1,0 +1,166 @@
+// Domain types for the rules engine.
+//
+// Three kinds of type live here:
+//   1. Vocabulary (ABILITIES/Ability, SKILLS/Skill): fixed SRD lists. Done.
+//   2. Contracts the tests use (CharacterChoices, LevelUp, CharacterSheet): the input and output
+//      of deriveCharacter. Drafted so the tests can exist; change them if you disagree.
+//   3. Content shapes (Grant, Species, CharacterClass, ...): YOURS to design. They are shells
+//      for now. `npm run typecheck` reports every property the fixtures use that these shells
+//      don't declare yet; that list is your to-do list.
+
+// ---------------------------------------------------------------------------------------------
+// 1. Vocabulary
+// ---------------------------------------------------------------------------------------------
+
+// Each list is written once as a runtime array (so code can loop over it) and the type is
+// derived from it: (typeof SKILLS)[number] = "any element of SKILLS" = the union of the strings.
+
+export const ABILITIES = ['str', 'dex', 'con', 'int', 'wis', 'cha'] as const
+export type Ability = (typeof ABILITIES)[number]
+
+export const SKILLS = [
+  'acrobatics',
+  'animal-handling',
+  'arcana',
+  'athletics',
+  'deception',
+  'history',
+  'insight',
+  'intimidation',
+  'investigation',
+  'medicine',
+  'nature',
+  'perception',
+  'performance',
+  'persuasion',
+  'religion',
+  'sleight-of-hand',
+  'stealth',
+  'survival',
+] as const
+export type Skill = (typeof SKILLS)[number]
+
+// ---------------------------------------------------------------------------------------------
+// 2. Contracts: what the player chose (saved) and what we compute (never saved)
+// ---------------------------------------------------------------------------------------------
+
+/** Choice id (defined in content, e.g. "fighter-skills") -> the option ids the player picked. */
+export type Picks = Record<string, string[]>
+
+/** One row of `character_levels`. */
+export type LevelUp = {
+  classId: string
+  /**
+   * Hit die result for this level. Ignored at character level 1, where you always take the
+   * die's maximum. "fixed" means the class's fixed value (d10 -> 6, d8 -> 5, d6 -> 4).
+   */
+  hitPoints: 'fixed' | number
+  /** Choices made at this level (class skills, subclass, ...). */
+  picks: Picks
+}
+// CharacterChoices appears to just be more of the CharacterSheet, what's the reasoning for this standing alone?
+export type CharacterChoices = {
+  speciesId: string
+  backgroundId: string
+  /** Point-buy scores before any bonuses. */
+  abilityScores: Record<Ability, number>
+  /** Ordered; character level = levels.length. */
+  levels: LevelUp[]
+  /** Choices that don't belong to a level: species and background. */
+  picks: Picks
+}
+
+/** One saving throw or skill on the sheet. (Content *grants* proficiency; this is the result.) */
+export type CheckBonus = { proficient: boolean; modifier: number }
+
+export type GrantedSpell = {
+  spellId: string
+  /** The ability used to cast it. */
+  ability: Ability
+}
+
+export type CharacterSheet = {
+  level: number
+  /** classId -> levels in that class. */
+  classLevels: Record<string, number>
+  proficiencyBonus: number
+  /** After background bonuses. */
+  abilityScores: Record<Ability, number>
+  abilityModifiers: Record<Ability, number>
+  maxHp: number
+  /** Feet. */
+  speed: number
+  /** Feet; 0 if none. */
+  darkvision: number
+  savingThrows: Record<Ability, CheckBonus>
+  skills: Record<Skill, CheckBonus>
+  passivePerception: number
+  /** Feat ids, any order. */
+  feats: string[]
+  /** Spells from any source (species, feats, class). */
+  spells: GrantedSpell[]
+}
+
+// ---------------------------------------------------------------------------------------------
+// 3. Content: yours to design
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * One thing a piece of content grants the character: a proficiency, a speed, a feat, a choice...
+ * Starting point from the original plan. The fixtures need more kinds than this (and `choose` needs more
+ * fields); see the ones they use.
+ */
+export type Grant =
+  | { type: 'abilityBonus'; ability: Ability; amount: number }
+  | { type: 'proficiency'; category: 'skill' | 'armor' | 'weapon'; id: string }
+  | { type: 'choose'; id: string; count: number; from: string[] }
+  | { type: 'speed'; value: number }
+
+/**
+ * A named, described piece of content that grants things: a species trait (Darkvision), a class
+ * feature (Second Wind) or a feat's benefits. Description-only ones have `grants: []`.
+ * Agreed in decision 0008.
+ */
+export type Feature = {
+  name: string
+  description: string
+  grants: Grant[]
+}
+
+export type Species = {
+  id: string
+  name: string
+  // TODO(Jacob)
+}
+
+export type CharacterClass = {
+  id: string
+  name: string
+  // TODO(Jacob)
+}
+
+export type Background = {
+  id: string
+  name: string
+  // TODO(Jacob)
+}
+
+export type Feat = {
+  id: string
+  name: string
+  // TODO(Jacob)
+}
+
+export type Spell = {
+  id: string
+  name: string
+  // TODO(Jacob)
+}
+
+export type Content = {
+  species: Species[]
+  classes: CharacterClass[]
+  backgrounds: Background[]
+  feats: Feat[]
+  spells: Spell[]
+}
