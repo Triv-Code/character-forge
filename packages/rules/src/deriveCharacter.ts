@@ -1,6 +1,7 @@
 import {
   ABILITIES,
   SKILLS,
+  SKILL_ABILITIES,
   type Ability,
   type CharacterChoices,
   type CharacterSheet,
@@ -10,6 +11,7 @@ import {
   type LevelUp,
   type Picks,
   type Species,
+  type Skill,
 } from './types'
 
 /**
@@ -39,7 +41,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     speed: speed(species, grants),
     darkvision: darkvision(grants),
     savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
-    skills: recordFrom(SKILLS, () => ({ proficient: false, modifier: 0 })),
+    skills: skills(grants, abilityModifiers, proficiencyBonus(level)),
     passivePerception: 0,
     feats: [],
     spells: [],
@@ -163,6 +165,20 @@ function savingThrows(
     const isSaveProficiency = (grant: Grant) =>
       grant.type === 'proficiency' && grant.category === 'savingThrow' && grant.id === ability
     const proficient = grants.some(isSaveProficiency)
+    return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
+  })
+}
+
+function skills(
+  grants: Grant[],
+  abilityModifiers: Record<Ability, number>,
+  proficiencyBonus: number,
+): Record<Skill, CheckBonus> {
+  return recordFrom(SKILLS, (skill) => {
+    const isSkillProficiency = (grant: Grant) =>
+      grant.type === 'proficiency' && grant.category === 'skill' && grant.id === skill
+    const proficient = grants.some(isSkillProficiency)
+    const ability = SKILL_ABILITIES[skill]
     return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
   })
 }
