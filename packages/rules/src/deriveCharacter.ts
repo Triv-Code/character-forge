@@ -39,7 +39,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     proficiencyBonus: proficiencyBonus(level),
     abilityScores,
     abilityModifiers,
-    maxHp: maxHp(choices.levels, content, abilityModifiers.con),
+    maxHp: maxHp(choices.levels, content, abilityModifiers.con, grants),
     speed: speed(species, grants),
     darkvision: darkvision(grants),
     savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
@@ -133,12 +133,18 @@ function classLevels(levels: LevelUp[]): Record<string, number> {
   }, {})
 }
 
-/** Hit points from every level, each using that level's own class's hit die. */
-function maxHp(levels: LevelUp[], content: Content, conModifier: number): number {
-  // TODO: hpPerLevel grants (Dwarven Toughness) for the Dwarf tests.
+/**
+ * Hit points from every level, each using that level's own class's hit die. Every level also adds
+ * the Con modifier and any per-level bonus (Dwarven Toughness: +1 per level).
+ */
+function maxHp(levels: LevelUp[], content: Content, conModifier: number, grants: Grant[]): number {
+  const bonusPerLevel = grants
+    .filter((grant) => grant.type === 'hpPerLevel')
+    .reduce((sum, grant) => sum + grant.amount, 0)
+
   return levels.reduce((total, levelUp, index) => {
     const { hitDie } = findById(content.classes, levelUp.classId, 'class')
-    return total + hitDieResult(levelUp, hitDie, index === 0) + conModifier
+    return total + hitDieResult(levelUp, hitDie, index === 0) + conModifier + bonusPerLevel
   }, 0)
 }
 
