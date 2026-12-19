@@ -30,7 +30,9 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     abilityModifier(abilityScores[ability]),
   )
 
-  // TODO: placeholders (savingThrows onward). Each test group replaces some.
+  const skillBonuses = skills(grants, abilityModifiers, proficiencyBonus(level))
+
+  // TODO: feats and spells are still placeholders.
   return {
     level,
     classLevels: classLevels(choices.levels),
@@ -41,8 +43,8 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     speed: speed(species, grants),
     darkvision: darkvision(grants),
     savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
-    skills: skills(grants, abilityModifiers, proficiencyBonus(level)),
-    passivePerception: 0,
+    skills: skillBonuses,
+    passivePerception: 10 + skillBonuses.perception.modifier,
     feats: [],
     spells: [],
   }
