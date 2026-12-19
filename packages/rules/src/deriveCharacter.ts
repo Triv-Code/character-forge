@@ -32,7 +32,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
 
   const skillBonuses = skills(grants, abilityModifiers, proficiencyBonus(level))
 
-  // TODO: feats and spells are still placeholders.
+  // TODO: spells is still a placeholder.
   return {
     level,
     classLevels: classLevels(choices.levels),
@@ -45,7 +45,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
     skills: skillBonuses,
     passivePerception: 10 + skillBonuses.perception.modifier,
-    feats: [],
+    feats: feats(grants),
     spells: [],
   }
 }
@@ -186,6 +186,11 @@ function darkvision(grants: Grant[]): number {
   return grants
     .filter((grant) => grant.type === 'darkvision')
     .reduce((largest, grant) => Math.max(largest, grant.range), 0)
+}
+
+/** Every feat the character has, from any source. resolveGrants keeps each `feat` grant for this. */
+function feats(grants: Grant[]): string[] {
+  return grants.filter((grant) => grant.type === 'feat').map((grant) => grant.featId)
 }
 
 // --- Helpers ---------------------------------------------------------------------------------
