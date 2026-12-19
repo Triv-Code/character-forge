@@ -162,9 +162,7 @@ function savingThrows(
   proficiencyBonus: number,
 ): Record<Ability, CheckBonus> {
   return recordFrom(ABILITIES, (ability) => {
-    const isSaveProficiency = (grant: Grant) =>
-      grant.type === 'proficiency' && grant.category === 'savingThrow' && grant.id === ability
-    const proficient = grants.some(isSaveProficiency)
+    const proficient = hasProficiency(grants, 'savingThrow', ability)
     return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
   })
 }
@@ -175,9 +173,7 @@ function skills(
   proficiencyBonus: number,
 ): Record<Skill, CheckBonus> {
   return recordFrom(SKILLS, (skill) => {
-    const isSkillProficiency = (grant: Grant) =>
-      grant.type === 'proficiency' && grant.category === 'skill' && grant.id === skill
-    const proficient = grants.some(isSkillProficiency)
+    const proficient = hasProficiency(grants, 'skill', skill)
     const ability = SKILL_ABILITIES[skill]
     return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
   })
@@ -204,4 +200,11 @@ function recordFrom<K extends string, V>(keys: readonly K[], value: (key: K) => 
   // Object.fromEntries can't know every key is present, so it returns { [k: string]: V }. We
   // built it from `keys`, so it is complete; the assertion tells TypeScript what we know.
   return Object.fromEntries(keys.map((key) => [key, value(key)])) as Record<K, V>
+}
+
+/** Whether any grant gives proficiency in this saving throw or skill. */
+function hasProficiency(grants: Grant[], category: 'savingThrow' | 'skill', id: string): boolean {
+  return grants.some(
+    (grant) => grant.type === 'proficiency' && grant.category === category && grant.id === id,
+  )
 }
