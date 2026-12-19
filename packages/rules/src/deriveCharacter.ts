@@ -4,6 +4,7 @@ import {
   type Ability,
   type CharacterChoices,
   type CharacterSheet,
+  type CheckBonus,
   type Content,
   type Grant,
   type LevelUp,
@@ -37,7 +38,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     maxHp: maxHp(choices.levels, content, abilityModifiers.con),
     speed: speed(species, grants),
     darkvision: darkvision(grants),
-    savingThrows: recordFrom(ABILITIES, () => ({ proficient: false, modifier: 0 })),
+    savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
     skills: recordFrom(SKILLS, () => ({ proficient: false, modifier: 0 })),
     passivePerception: 0,
     feats: [],
@@ -57,11 +58,13 @@ function collectGrants(choices: CharacterChoices, content: Content): Grant[] {
   const species = findById(content.species, choices.speciesId, 'species')
   const background = findById(content.backgrounds, choices.backgroundId, 'background')
   const picks = allPicks(choices)
+  // Only the first class gives its full core traits (multiclassing gives a subset, milestone 3).
+  const firstClass = findById(content.classes, choices.levels[0].classId, 'class')
 
   const sourceGrants: Grant[] = [
     ...species.traits.flatMap((trait) => trait.grants),
     ...background.grants,
-    // TODO: class coreTraits (first class only) and features of each class level reached.
+    ...firstClass.coreTraits,
   ]
   return resolveGrants(sourceGrants, picks, content)
 }
@@ -148,6 +151,20 @@ function speed(species: Species, grants: Grant[]): number {
     .filter((grant) => grant.type === 'speedBonus')
     .reduce((sum, grant) => sum + grant.amount, 0)
   return species.speed + bonus
+}
+
+/** Every ability's save: its modifier, plus the proficiency bonus if the character is proficient. */
+function savingThrows(
+  grants: Grant[],
+  abilityModifiers: Record<Ability, number>,
+  proficiencyBonus: number,
+): Record<Ability, CheckBonus> {
+  return recordFrom(ABILITIES, (ability) => {
+    const isSaveProficiency = (grant: Grant) =>
+      grant.type === 'proficiency' && grant.category === 'savingThrow' && grant.id === ability
+    const proficient = grants.some(isSaveProficiency)
+    return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
+  })
 }
 
 /** The largest darkvision range from any grant (Drow's 120 beats Elf's 60), or 0. */

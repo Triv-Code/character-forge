@@ -63,8 +63,8 @@ export type CharacterChoices = {
   backgroundId: string
   /** Point-buy scores before any bonuses. */
   abilityScores: Record<Ability, number>
-  /** Ordered; character level = levels.length. */
-  levels: LevelUp[]
+  /** Ordered; character level = levels.length. Never empty: every character starts at level 1. */
+  levels: [LevelUp, ...LevelUp[]]
   /** Choices that don't belong to a level: species and background. */
   picks: Picks
 }
