@@ -78,11 +78,19 @@ describe('deriveCharacter: Dwarf Fighter (Dwarven Toughness)', () => {
     speciesId: 'dwarf',
     backgroundId: 'soldier',
     abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
-    levels: Array.from({ length: levelCount }, (_, i): LevelUp => ({
-      classId: 'fighter',
-      hitPoints: 'fixed',
-      picks: i === 0 ? { 'fighter-skills': ['perception', 'survival'] } : {},
-    })),
+    // Level 1 written out (levels is never empty), then levelCount - 1 more Fighter levels.
+    levels: [
+      {
+        classId: 'fighter',
+        hitPoints: 'fixed',
+        picks: { 'fighter-skills': ['perception', 'survival'] },
+      },
+      ...Array.from({ length: levelCount - 1 }, (): LevelUp => ({
+        classId: 'fighter',
+        hitPoints: 'fixed',
+        picks: {},
+      })),
+    ],
     picks: { 'soldier-abilities': ['con', 'con', 'str'] }, // Con 16 (+3), Str 16 (+3)
   })
 
