@@ -63,7 +63,11 @@ describe('deriveCharacter: level 1 Human Fighter (Soldier)', () => {
     expect(sheet.skills.insight).toEqual({ proficient: true, modifier: 2 }) // Human; Wis 0 + 2
     expect(sheet.skills.stealth).toEqual({ proficient: false, modifier: 2 })
     expect(sheet.skills.arcana).toEqual({ proficient: false, modifier: -1 })
-    expect(sheet.passivePerception).toBe(12) // 10 + 2
+  })
+
+  it('derives passive Perception from the Perception skill', () => {
+    const sheet = deriveCharacter(choices, content)
+    expect(sheet.passivePerception).toBe(12) // 10 + Perception 2
   })
 
   it('grants the background feat and the Human origin feat', () => {

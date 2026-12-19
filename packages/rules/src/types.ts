@@ -39,6 +39,28 @@ export const SKILLS = [
 ] as const
 export type Skill = (typeof SKILLS)[number]
 
+/** The ability each skill check uses (SRD 5.2). Record<Skill, ...> makes a missing skill an error. */
+export const SKILL_ABILITIES: Record<Skill, Ability> = {
+  acrobatics: 'dex',
+  'animal-handling': 'wis',
+  arcana: 'int',
+  athletics: 'str',
+  deception: 'cha',
+  history: 'int',
+  insight: 'wis',
+  intimidation: 'cha',
+  investigation: 'int',
+  medicine: 'wis',
+  nature: 'int',
+  perception: 'wis',
+  performance: 'cha',
+  persuasion: 'cha',
+  religion: 'int',
+  'sleight-of-hand': 'dex',
+  stealth: 'dex',
+  survival: 'wis',
+}
+
 // ---------------------------------------------------------------------------------------------
 // 2. Contracts: what the player chose (saved) and what we compute (never saved)
 // ---------------------------------------------------------------------------------------------
