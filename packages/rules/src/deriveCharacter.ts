@@ -12,6 +12,7 @@ import {
   type Picks,
   type Species,
   type Skill,
+  type GrantedSpell,
 } from './types'
 
 /**
@@ -31,8 +32,8 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
   )
 
   const skillBonuses = skills(grants, abilityModifiers, proficiencyBonus(level))
+  const picks = allPicks(choices) // every pick, keyed by choice id: { 'elf-spellcasting-ability': ['wis'], ... }
 
-  // TODO: spells is still a placeholder.
   return {
     level,
     classLevels: classLevels(choices.levels),
@@ -46,7 +47,7 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     skills: skillBonuses,
     passivePerception: 10 + skillBonuses.perception.modifier,
     feats: feats(grants),
-    spells: [],
+    spells: spells(grants, level, picks),
   }
 }
 
@@ -185,6 +186,28 @@ function skills(
     const ability = SKILL_ABILITIES[skill]
     return { proficient, modifier: abilityModifiers[ability] + (proficient ? proficiencyBonus : 0) }
   })
+}
+
+/** Spells the character has reached the level for, each with its picked casting ability. */
+function spells(grants: Grant[], level: number, picks: Picks): GrantedSpell[] {
+  const granted: GrantedSpell[] = []
+  for (const grant of grants) {
+    // Past this line TypeScript knows `grant` is a spell grant.
+    if (grant.type !== 'spell' || grant.minCharacterLevel > level) continue
+
+    const ability = picks[grant.abilityChoiceId]?.[0]
+    if (ability === undefined || !isAbility(ability)) {
+      throw new Error(`No spellcasting ability picked for "${grant.abilityChoiceId}"`)
+    }
+    granted.push({ spellId: grant.spellId, ability })
+  }
+  return granted
+}
+
+/** Type guard: true if the string is one of the six abilities, and tells TypeScript so. */
+function isAbility(value: string): value is Ability {
+  // .includes on ABILITIES only accepts an Ability, so widen the list to plain strings to ask.
+  return (ABILITIES as readonly string[]).includes(value)
 }
 
 /** The largest darkvision range from any grant (Drow's 120 beats Elf's 60), or 0. */
