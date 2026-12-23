@@ -1,0 +1,12 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Unlike the rules package, this code runs in a browser, so it gets the DOM types.
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    // Compile JSX to React calls without `import React` in every file.
+    "jsx": "react-jsx",
+    // Types for what Vite adds: importing CSS and images, import.meta.env.
+    "types": ["vite/client"]
+  },
+  "include": ["src", "vite.config.ts"]
+}
