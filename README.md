@@ -14,15 +14,16 @@ Requires Node 26 and Docker.
 
 ```bash
 npm install
-npm run db:up      # Postgres 18 in Docker
-npm test           # rules engine tests
+npm run dev        # web app at http://localhost:5173
+npm test           # rules engine and web tests
 npm run lint
 npm run typecheck
+npm run db:up      # Postgres 18 in Docker (nothing uses it yet)
 ```
 
 ## Status
 
-Step 1 of 6: rules engine types and tests. No UI yet.
+The rules engine works for level 1–3 Fighters. Next: the character sheet UI.
 
 ## License and attribution
 
