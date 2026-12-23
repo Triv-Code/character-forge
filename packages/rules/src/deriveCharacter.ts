@@ -27,50 +27,45 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
   const species = findById(content.species, choices.speciesId, 'species')
   const level = choices.levels.length
 
-  // 2. Fold: turn the grants into sheet values. Each line is one small function below.
-  const abilityScores = applyAbilityBonuses(choices.abilityScores, grants)
+  // 2. Derive: turn the grants into sheet values, with one small function each.
+  const abilityScores = deriveAbilityScores(choices.abilityScores, grants)
   const abilityModifiers = recordFrom(ABILITIES, (ability) =>
     abilityModifier(abilityScores[ability]),
   )
-
-  const skillBonuses = skills(grants, abilityModifiers, proficiencyBonus(level))
-  const picks = allPicks(choices) // every pick, keyed by choice id: { 'elf-spellcasting-ability': ['wis'], ... }
-  const classLvls = classLevels(choices.levels)
-  const featIds = feats(grants)
+  const proficiencyBonus = deriveProficiencyBonus(level)
+  const classLevels = deriveClassLevels(choices.levels)
+  const skills = deriveSkills(grants, abilityModifiers, proficiencyBonus)
+  const feats = deriveFeats(grants)
 
   return {
     level,
-    classLevels: classLvls,
-    proficiencyBonus: proficiencyBonus(level),
+    classLevels,
+    proficiencyBonus,
     abilityScores,
     abilityModifiers,
-    maxHp: maxHp(choices.levels, content, abilityModifiers.con, grants),
-    speed: speed(species, grants),
-    darkvision: darkvision(grants),
-    savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
-    skills: skillBonuses,
-    passivePerception: 10 + skillBonuses.perception.modifier,
-    feats: featIds,
-    spells: spells(grants, level, picks),
-    features: features(species, classLvls, content, featIds),
+    maxHp: deriveMaxHp(choices.levels, content, abilityModifiers.con, grants),
+    speed: deriveSpeed(species, grants),
+    darkvision: deriveDarkvision(grants),
+    savingThrows: deriveSavingThrows(grants, abilityModifiers, proficiencyBonus),
+    skills,
+    passivePerception: 10 + skills.perception.modifier,
+    feats,
+    spells: deriveSpells(grants, level, allPicks(choices)),
+    features: deriveFeatures(species, classLevels, content, feats),
   }
-}
-
-/** 2024 rules: floor((score - 10) / 2). 8 -> -1, 10 -> 0, 17 -> +3. */
-export function abilityModifier(score: number): number {
-  return Math.floor((score - 10) / 2)
 }
 
 // --- Collect ---------------------------------------------------------------------------------
 
-/** Every "leaf" grant that applies: no `choose` grants left, only what was picked. */
+/** Every grant the character has, with each choice replaced by what the player picked. */
 function collectGrants(choices: CharacterChoices, content: Content): Grant[] {
   const species = findById(content.species, choices.speciesId, 'species')
   const background = findById(content.backgrounds, choices.backgroundId, 'background')
   const picks = allPicks(choices)
-  // Only the first class gives its full core traits (multiclassing gives a subset, milestone 3).
+  // Only the first class gives its full core traits; multiclassing gives a subset (not built yet).
   const firstClass = findById(content.classes, choices.levels[0].classId, 'class')
 
+  // TODO: also collect the grants of class features. They're all empty in the content so far.
   const sourceGrants: Grant[] = [
     ...species.traits.flatMap((trait) => trait.grants),
     ...background.grants,
@@ -106,16 +101,17 @@ function resolveGrants(grants: Grant[], picks: Picks, content: Content): Grant[]
   })
 }
 
-/** Species and background picks live on the choices; class picks live on each level. */
+/** Every pick in one record, by choice id. Class picks are saved per level, the rest together. */
 function allPicks(choices: CharacterChoices): Picks {
   return choices.levels.reduce<Picks>((merged, level) => ({ ...merged, ...level.picks }), {
     ...choices.picks,
   })
 }
 
-// --- Fold ------------------------------------------------------------------------------------
+// --- Derive ----------------------------------------------------------------------------------
+// One function per value on the sheet.
 
-function applyAbilityBonuses(
+function deriveAbilityScores(
   base: Record<Ability, number>,
   grants: Grant[],
 ): Record<Ability, number> {
@@ -127,12 +123,12 @@ function applyAbilityBonuses(
 }
 
 /** +2 at levels 1-4, +3 at 5-8, +4 at 9-12, ... */
-function proficiencyBonus(level: number): number {
+function deriveProficiencyBonus(level: number): number {
   return 2 + Math.floor((level - 1) / 4)
 }
 
 /** Levels per class: { fighter: 3 }, or { fighter: 2, rogue: 1 } when multiclassed. */
-function classLevels(levels: LevelUp[]): Record<string, number> {
+function deriveClassLevels(levels: LevelUp[]): Record<string, number> {
   return levels.reduce<Record<string, number>>((counts, levelUp) => {
     counts[levelUp.classId] = (counts[levelUp.classId] ?? 0) + 1
     return counts
@@ -143,7 +139,12 @@ function classLevels(levels: LevelUp[]): Record<string, number> {
  * Hit points from every level, each using that level's own class's hit die. Every level also adds
  * the Con modifier and any per-level bonus (Dwarven Toughness: +1 per level).
  */
-function maxHp(levels: LevelUp[], content: Content, conModifier: number, grants: Grant[]): number {
+function deriveMaxHp(
+  levels: LevelUp[],
+  content: Content,
+  conModifier: number,
+  grants: Grant[],
+): number {
   const bonusPerLevel = grants
     .filter((grant) => grant.type === 'hpPerLevel')
     .reduce((sum, grant) => sum + grant.amount, 0)
@@ -154,23 +155,16 @@ function maxHp(levels: LevelUp[], content: Content, conModifier: number, grants:
   }, 0)
 }
 
-/** Character level 1 takes the die's maximum; later levels use the roll or the fixed value. */
-function hitDieResult(levelUp: LevelUp, hitDie: number, isFirstLevel: boolean): number {
-  if (isFirstLevel) return hitDie
-  if (levelUp.hitPoints === 'fixed') return hitDie / 2 + 1 // d10 -> 6, d8 -> 5, d6 -> 4
-  return levelUp.hitPoints
-}
-
 /** Base speed from the species, plus speed bonuses (Wood Elf). */
-function speed(species: Species, grants: Grant[]): number {
+function deriveSpeed(species: Species, grants: Grant[]): number {
   const bonus = grants
     .filter((grant) => grant.type === 'speedBonus')
     .reduce((sum, grant) => sum + grant.amount, 0)
   return species.speed + bonus
 }
 
-/** Every ability's save: its modifier, plus the proficiency bonus if the character is proficient. */
-function savingThrows(
+/** The ability's modifier, plus the proficiency bonus if proficient. */
+function deriveSavingThrows(
   grants: Grant[],
   abilityModifiers: Record<Ability, number>,
   proficiencyBonus: number,
@@ -181,7 +175,8 @@ function savingThrows(
   })
 }
 
-function skills(
+/** Like saving throws, using the ability each skill is tied to. */
+function deriveSkills(
   grants: Grant[],
   abilityModifiers: Record<Ability, number>,
   proficiencyBonus: number,
@@ -194,10 +189,9 @@ function skills(
 }
 
 /** Spells the character has reached the level for, each with its picked casting ability. */
-function spells(grants: Grant[], level: number, picks: Picks): GrantedSpell[] {
+function deriveSpells(grants: Grant[], level: number, picks: Picks): GrantedSpell[] {
   const granted: GrantedSpell[] = []
   for (const grant of grants) {
-    // Past this line TypeScript knows `grant` is a spell grant.
     if (grant.type !== 'spell' || grant.minCharacterLevel > level) continue
 
     const ability = picks[grant.abilityChoiceId]?.[0]
@@ -209,26 +203,20 @@ function spells(grants: Grant[], level: number, picks: Picks): GrantedSpell[] {
   return granted
 }
 
-/** Type guard: true if the string is one of the six abilities, and tells TypeScript so. */
-function isAbility(value: string): value is Ability {
-  // .includes on ABILITIES only accepts an Ability, so widen the list to plain strings to ask.
-  return (ABILITIES as readonly string[]).includes(value)
-}
-
 /** The largest darkvision range from any grant (Drow's 120 beats Elf's 60), or 0. */
-function darkvision(grants: Grant[]): number {
+function deriveDarkvision(grants: Grant[]): number {
   return grants
     .filter((grant) => grant.type === 'darkvision')
     .reduce((largest, grant) => Math.max(largest, grant.range), 0)
 }
 
-/** Every feat the character has, from any source. resolveGrants keeps each `feat` grant for this. */
-function feats(grants: Grant[]): string[] {
+/** Feat ids, from any source. */
+function deriveFeats(grants: Grant[]): string[] {
   return grants.filter((grant) => grant.type === 'feat').map((grant) => grant.featId)
 }
 
 /** What the sheet lists by name: species traits, class features up to each class's level, feats. */
-function features(
+function deriveFeatures(
   species: Species,
   classLevels: Record<string, number>,
   content: Content,
@@ -252,12 +240,8 @@ function features(
   return [...speciesTraits, ...classFeatures, ...feats]
 }
 
-/** Keeps only what the sheet shows, so grants don't end up on it. */
-function toSheetFeatures(source: SheetFeature['source'], features: Feature[]): SheetFeature[] {
-  return features.map(({ name, description }) => ({ source, name, description }))
-}
-
 // --- Helpers ---------------------------------------------------------------------------------
+// What the functions above are built from.
 
 /** Finds a content record by id, or throws. (Issue #29 replaces throwing with validation.) */
 function findById<T extends { id: string }>(items: T[], id: string, kind: string): T {
@@ -268,8 +252,7 @@ function findById<T extends { id: string }>(items: T[], id: string, kind: string
 
 /** Builds a record with one entry per key: recordFrom(ABILITIES, fn) -> Record<Ability, ...>. */
 function recordFrom<K extends string, V>(keys: readonly K[], value: (key: K) => V): Record<K, V> {
-  // Object.fromEntries can't know every key is present, so it returns { [k: string]: V }. We
-  // built it from `keys`, so it is complete; the assertion tells TypeScript what we know.
+  // fromEntries forgets which keys it was given. None are missing, so the assertion is safe.
   return Object.fromEntries(keys.map((key) => [key, value(key)])) as Record<K, V>
 }
 
@@ -278,4 +261,27 @@ function hasProficiency(grants: Grant[], category: 'savingThrow' | 'skill', id: 
   return grants.some(
     (grant) => grant.type === 'proficiency' && grant.category === category && grant.id === id,
   )
+}
+
+/** 8 -> -1, 10 -> 0, 17 -> +3. */
+function abilityModifier(score: number): number {
+  return Math.floor((score - 10) / 2)
+}
+
+/** Character level 1 takes the die's maximum; later levels use the roll or the fixed value. */
+function hitDieResult(levelUp: LevelUp, hitDie: number, isFirstLevel: boolean): number {
+  if (isFirstLevel) return hitDie
+  if (levelUp.hitPoints === 'fixed') return hitDie / 2 + 1 // d10 -> 6, d8 -> 5, d6 -> 4
+  return levelUp.hitPoints
+}
+
+/** Whether a picked string is one of the six abilities. */
+function isAbility(value: string): value is Ability {
+  // Widened because ABILITIES.includes only accepts an Ability, which is what we're checking.
+  return (ABILITIES as readonly string[]).includes(value)
+}
+
+/** Keeps only what the sheet shows, so grants don't end up on it. */
+function toSheetFeatures(source: SheetFeature['source'], features: Feature[]): SheetFeature[] {
+  return features.map(({ name, description }) => ({ source, name, description }))
 }
