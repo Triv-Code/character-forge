@@ -79,7 +79,7 @@ export type LevelUp = {
   /** Choices made at this level (class skills, subclass, ...). */
   picks: Picks
 }
-// CharacterChoices appears to just be more of the CharacterSheet, what's the reasoning for this standing alone?
+
 export type CharacterChoices = {
   speciesId: string
   backgroundId: string
@@ -89,6 +89,13 @@ export type CharacterChoices = {
   levels: [LevelUp, ...LevelUp[]]
   /** Choices that don't belong to a level: species and background. */
   picks: Picks
+}
+
+/** A saved character: one row of `characters`, plus its levels. */
+export type Character = {
+  id: string
+  name: string
+  choices: CharacterChoices
 }
 
 /** One saving throw or skill on the sheet. (Content *grants* proficiency; this is the result.) */

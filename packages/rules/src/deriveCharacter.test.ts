@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 
 import { deriveCharacter } from './deriveCharacter'
-import { content } from './fixtures'
-import type { CharacterChoices, GrantedSpell, LevelUp } from './types'
+import { content, dwarfFighter, humanFighter, woodElfFighter } from './fixtures'
+import type { CharacterChoices, GrantedSpell } from './types'
 
 // Every expected number below is worked out by hand from SRD 5.2, with the arithmetic in a
 // comment, so a failing test tells you whether the code or the expectation is wrong.
@@ -10,24 +10,7 @@ import type { CharacterChoices, GrantedSpell, LevelUp } from './types'
 const bySpellId = (a: GrantedSpell, b: GrantedSpell) => a.spellId.localeCompare(b.spellId)
 
 describe('deriveCharacter: level 1 Human Fighter (Soldier)', () => {
-  const choices: CharacterChoices = {
-    speciesId: 'human',
-    backgroundId: 'soldier',
-    // The standard array, which is a legal 27-point buy.
-    abilityScores: { str: 15, dex: 14, con: 13, int: 8, wis: 10, cha: 12 },
-    levels: [
-      {
-        classId: 'fighter',
-        hitPoints: 'fixed',
-        picks: { 'fighter-skills': ['acrobatics', 'perception'] },
-      },
-    ],
-    picks: {
-      'soldier-abilities': ['str', 'str', 'con'], // +2 Str, +1 Con
-      'human-skillful': ['insight'],
-      'human-versatile': ['alert'],
-    },
-  }
+  const { choices } = humanFighter
 
   it('applies background ability bonuses and derives modifiers', () => {
     const sheet = deriveCharacter(choices, content)
@@ -78,35 +61,18 @@ describe('deriveCharacter: level 1 Human Fighter (Soldier)', () => {
 })
 
 describe('deriveCharacter: Dwarf Fighter (Dwarven Toughness)', () => {
-  const choices = (levelCount: number): CharacterChoices => ({
-    speciesId: 'dwarf',
-    backgroundId: 'soldier',
-    abilityScores: { str: 15, dex: 13, con: 14, int: 8, wis: 12, cha: 10 },
-    // Level 1 written out (levels is never empty), then levelCount - 1 more Fighter levels.
-    levels: [
-      {
-        classId: 'fighter',
-        hitPoints: 'fixed',
-        picks: { 'fighter-skills': ['perception', 'survival'] },
-      },
-      ...Array.from({ length: levelCount - 1 }, (): LevelUp => ({
-        classId: 'fighter',
-        hitPoints: 'fixed',
-        picks: {},
-      })),
-    ],
-    picks: { 'soldier-abilities': ['con', 'con', 'str'] }, // Con 16 (+3), Str 16 (+3)
-  })
+  const atLevel3 = dwarfFighter.choices
+  const atLevel1: CharacterChoices = { ...atLevel3, levels: [atLevel3.levels[0]] }
 
   it('adds 1 HP at level 1', () => {
-    const sheet = deriveCharacter(choices(1), content)
+    const sheet = deriveCharacter(atLevel1, content)
     expect(sheet.maxHp).toBe(14) // 10 + Con 3 + Dwarf 1
     expect(sheet.darkvision).toBe(120)
     expect(sheet.speed).toBe(30)
   })
 
   it('adds 1 more HP at every level', () => {
-    const sheet = deriveCharacter(choices(3), content)
+    const sheet = deriveCharacter(atLevel3, content)
     expect(sheet.level).toBe(3)
     expect(sheet.classLevels).toEqual({ fighter: 3 })
     expect(sheet.maxHp).toBe(34) // 14 + 2 x (fixed 6 + Con 3 + Dwarf 1)
@@ -114,33 +80,8 @@ describe('deriveCharacter: Dwarf Fighter (Dwarven Toughness)', () => {
 })
 
 describe('deriveCharacter: Wood Elf Fighter (lineage spells by level)', () => {
-  const base: CharacterChoices = {
-    speciesId: 'elf',
-    backgroundId: 'criminal',
-    abilityScores: { str: 10, dex: 15, con: 14, int: 8, wis: 13, cha: 12 },
-    levels: [
-      {
-        classId: 'fighter',
-        hitPoints: 'fixed',
-        picks: { 'fighter-skills': ['acrobatics', 'athletics'] },
-      },
-    ],
-    picks: {
-      'criminal-abilities': ['dex', 'con', 'int'], // +1 each: Dex 16, Con 15, Int 9
-      'elf-lineage': ['wood-elf'],
-      'elf-spellcasting-ability': ['wis'],
-      'elf-keen-senses': ['perception'],
-    },
-  }
-
-  const atLevel3: CharacterChoices = {
-    ...base,
-    levels: [
-      ...base.levels,
-      { classId: 'fighter', hitPoints: 8, picks: {} }, // rolled an 8
-      { classId: 'fighter', hitPoints: 'fixed', picks: {} },
-    ],
-  }
+  const atLevel3 = woodElfFighter.choices
+  const base: CharacterChoices = { ...atLevel3, levels: [atLevel3.levels[0]] }
 
   it('applies the lineage: Wood Elf speed and the level 1 cantrip', () => {
     const sheet = deriveCharacter(base, content)
