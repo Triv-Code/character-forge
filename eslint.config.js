@@ -18,6 +18,20 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
+    rules: {
+      // The strict preset, except that numbers are fine in template strings: `+${modifier}`.
+      '@typescript-eslint/restrict-template-expressions': [
+        'error',
+        {
+          allowNumber: true,
+          allowAny: false,
+          allowBoolean: false,
+          allowNever: false,
+          allowNullish: false,
+          allowRegExp: false,
+        },
+      ],
+    },
   },
 
   // React only: the rules of hooks, and accessibility checks on JSX (labels, alt text, roles).
