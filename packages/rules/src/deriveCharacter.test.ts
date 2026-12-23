@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { deriveCharacter } from './deriveCharacter'
 import { content, dwarfFighter, humanFighter, woodElfFighter } from './fixtures'
-import type { CharacterChoices, GrantedSpell } from './types'
+import type { CharacterChoices, GrantedSpell, SheetFeature } from './types'
 
 // Every expected number below is worked out by hand from SRD 5.2, with the arithmetic in a
 // comment, so a failing test tells you whether the code or the expectation is wrong.
@@ -116,5 +116,43 @@ describe('deriveCharacter: Wood Elf Fighter (lineage spells by level)', () => {
     expect(sheet.darkvision).toBe(120)
     expect(sheet.speed).toBe(30)
     expect(sheet.spells).toEqual([{ spellId: 'dancing-lights', ability: 'wis' }])
+  })
+})
+
+describe('deriveCharacter: features on the sheet', () => {
+  /** Sorted names from one source, so the tests don't depend on order. */
+  const names = (features: SheetFeature[], source: SheetFeature['source']) =>
+    features
+      .filter((feature) => feature.source === source)
+      .map((feature) => feature.name)
+      .sort()
+
+  it('lists species traits, level 1 class features and feats (Human Fighter)', () => {
+    const { features } = deriveCharacter(humanFighter.choices, content)
+    expect(names(features, 'species')).toEqual(['Resourceful', 'Skillful', 'Versatile'])
+    expect(names(features, 'class')).toEqual(['Fighting Style', 'Second Wind', 'Weapon Mastery'])
+    expect(names(features, 'feat')).toEqual(['Alert', 'Savage Attacker'])
+  })
+
+  it('adds the class features of every level reached (level 3 Dwarf Fighter)', () => {
+    const { features } = deriveCharacter(dwarfFighter.choices, content)
+    expect(names(features, 'class')).toEqual([
+      'Action Surge', // level 2
+      'Fighter Subclass', // level 3
+      'Fighting Style',
+      'Second Wind',
+      'Tactical Mind', // level 2
+      'Weapon Mastery',
+    ])
+  })
+
+  it('carries only what the sheet displays: no grants', () => {
+    const { features } = deriveCharacter(dwarfFighter.choices, content)
+    expect(features).toContainEqual({
+      source: 'species',
+      name: 'Dwarven Toughness',
+      description:
+        'Your Hit Point maximum increases by 1, and by 1 more whenever you gain a level.',
+    })
   })
 })
