@@ -7,12 +7,14 @@ import {
   type CharacterSheet,
   type CheckBonus,
   type Content,
+  type Feature,
   type Grant,
   type LevelUp,
   type Picks,
   type Species,
   type Skill,
   type GrantedSpell,
+  type SheetFeature,
 } from './types'
 
 /**
@@ -33,10 +35,12 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
 
   const skillBonuses = skills(grants, abilityModifiers, proficiencyBonus(level))
   const picks = allPicks(choices) // every pick, keyed by choice id: { 'elf-spellcasting-ability': ['wis'], ... }
+  const classLvls = classLevels(choices.levels)
+  const featIds = feats(grants)
 
   return {
     level,
-    classLevels: classLevels(choices.levels),
+    classLevels: classLvls,
     proficiencyBonus: proficiencyBonus(level),
     abilityScores,
     abilityModifiers,
@@ -46,8 +50,9 @@ export function deriveCharacter(choices: CharacterChoices, content: Content): Ch
     savingThrows: savingThrows(grants, abilityModifiers, proficiencyBonus(level)),
     skills: skillBonuses,
     passivePerception: 10 + skillBonuses.perception.modifier,
-    feats: feats(grants),
+    feats: featIds,
     spells: spells(grants, level, picks),
+    features: features(species, classLvls, content, featIds),
   }
 }
 
@@ -220,6 +225,36 @@ function darkvision(grants: Grant[]): number {
 /** Every feat the character has, from any source. resolveGrants keeps each `feat` grant for this. */
 function feats(grants: Grant[]): string[] {
   return grants.filter((grant) => grant.type === 'feat').map((grant) => grant.featId)
+}
+
+/** What the sheet lists by name: species traits, class features up to each class's level, feats. */
+function features(
+  species: Species,
+  classLevels: Record<string, number>,
+  content: Content,
+  featIds: string[],
+): SheetFeature[] {
+  const speciesTraits = toSheetFeatures('species', species.traits)
+
+  const classFeatures = Object.entries(classLevels).flatMap(([classId, classLevel]) => {
+    const { features } = findById(content.classes, classId, 'class')
+    return toSheetFeatures(
+      'class',
+      features.filter((feature) => feature.level <= classLevel),
+    )
+  })
+
+  const feats = toSheetFeatures(
+    'feat',
+    featIds.map((featId) => findById(content.feats, featId, 'feat')),
+  )
+
+  return [...speciesTraits, ...classFeatures, ...feats]
+}
+
+/** Keeps only what the sheet shows, so grants don't end up on it. */
+function toSheetFeatures(source: SheetFeature['source'], features: Feature[]): SheetFeature[] {
+  return features.map(({ name, description }) => ({ source, name, description }))
 }
 
 // --- Helpers ---------------------------------------------------------------------------------

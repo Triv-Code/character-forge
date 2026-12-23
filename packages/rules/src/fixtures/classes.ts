@@ -29,52 +29,43 @@ export const fighter = {
   ],
   // Features gained at each class level. Most are description-only (`grants: []`) until the
   // engine models them; they still appear on the sheet.
-  levels: [
+  features: [
     {
       level: 1,
-      features: [
-        {
-          name: 'Fighting Style',
-          description: 'You gain a Fighting Style feat of your choice.',
-          grants: [], // TODO: a feat choice, once Fighting Style feats are in the fixtures
-        },
-        {
-          name: 'Second Wind',
-          description:
-            'As a Bonus Action, regain 1d10 + your Fighter level Hit Points. Two uses per Long Rest.',
-          grants: [],
-        },
-        {
-          name: 'Weapon Mastery',
-          description: 'You can use the mastery properties of three kinds of weapons.',
-          grants: [],
-        },
-      ],
+      name: 'Fighting Style',
+      description: 'You gain a Fighting Style feat of your choice.',
+      grants: [], // TODO: a feat choice, once Fighting Style feats are in the fixtures
+    },
+    {
+      level: 1,
+      name: 'Second Wind',
+      description:
+        'As a Bonus Action, regain 1d10 + your Fighter level Hit Points. Two uses per Long Rest.',
+      grants: [],
+    },
+    {
+      level: 1,
+      name: 'Weapon Mastery',
+      description: 'You can use the mastery properties of three kinds of weapons.',
+      grants: [],
     },
     {
       level: 2,
-      features: [
-        {
-          name: 'Action Surge',
-          description: 'Once per Short or Long Rest, take one additional action on your turn.',
-          grants: [],
-        },
-        {
-          name: 'Tactical Mind',
-          description: 'Spend a use of Second Wind to add 1d10 to a failed ability check.',
-          grants: [],
-        },
-      ],
+      name: 'Action Surge',
+      description: 'Once per Short or Long Rest, take one additional action on your turn.',
+      grants: [],
+    },
+    {
+      level: 2,
+      name: 'Tactical Mind',
+      description: 'Spend a use of Second Wind to add 1d10 to a failed ability check.',
+      grants: [],
     },
     {
       level: 3,
-      features: [
-        {
-          name: 'Fighter Subclass',
-          description: 'You gain a Fighter subclass of your choice (SRD 5.2: Champion).',
-          grants: [], // TODO: a subclass choice, once Champion is in the fixtures
-        },
-      ],
+      name: 'Fighter Subclass',
+      description: 'You gain a Fighter subclass of your choice (SRD 5.2: Champion).',
+      grants: [], // TODO: a subclass choice, once Champion is in the fixtures
     },
   ],
 } satisfies CharacterClass

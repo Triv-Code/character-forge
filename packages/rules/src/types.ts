@@ -107,6 +107,13 @@ export type GrantedSpell = {
   ability: Ability
 }
 
+/** A trait, class feature or feat, as the sheet shows it. What it grants is already applied. */
+export type SheetFeature = {
+  source: 'species' | 'class' | 'feat'
+  name: string
+  description: string
+}
+
 export type CharacterSheet = {
   level: number
   /** classId -> levels in that class. */
@@ -127,6 +134,8 @@ export type CharacterSheet = {
   feats: string[]
   /** Spells from any source (species, feats, class). */
   spells: GrantedSpell[]
+  /** Species traits, features of the class levels reached, and feats. */
+  features: SheetFeature[]
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -176,7 +185,8 @@ export type Species = {
 export type CharacterClass = {
   id: string
   name: string
-  levels: { level: number; features: Feature[] }[]
+  /** One flat list; `level` is the class level that gains the feature. */
+  features: (Feature & { level: number })[]
   coreTraits: Grant[]
   hitDie: 6 | 8 | 10 | 12
 }
