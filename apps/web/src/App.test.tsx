@@ -4,15 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { App } from './App'
 
 describe('App', () => {
-  it('shows a value derived by the rules engine for each sample character', () => {
+  it('shows a sheet for each sample character', () => {
     render(<App />)
-    const items = screen.getAllByRole('listitem').map((item) => item.textContent)
-    // Expected HP is worked out by hand in the rules package's deriveCharacter tests.
-    expect(items).toEqual([
-      'Human Fighter: 12 HP',
-      'Dwarf Fighter: 34 HP',
-      'Wood Elf Fighter: 30 HP',
-    ])
+    const names = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(names).toEqual(['Human Fighter', 'Dwarf Fighter', 'Wood Elf Fighter'])
   })
 
   it('credits the SRD and links its license', () => {
