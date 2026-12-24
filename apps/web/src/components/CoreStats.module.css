@@ -1,0 +1,30 @@
+/* As many equal boxes as fit, so the row adjusts when a character has no darkvision. */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+/* The label comes first in the HTML, as a <dl> requires, but shows under the number. */
+.box {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.number {
+  font-family: var(--font-heading);
+  font-size: var(--text-xl);
+  font-weight: bold;
+  line-height: 1.2;
+}
