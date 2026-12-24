@@ -1,0 +1,16 @@
+/* Layout A: sections stacked, with saving throws beside skills once there's room. */
+.sheet {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.checks {
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 40rem) {
+  .checks {
+    grid-template-columns: 1fr 2fr;
+  }
+}
