@@ -5,12 +5,14 @@ import {
   SKILLS,
   type Character,
   type Content,
+  type SheetFeature,
 } from '@character-forge/rules'
 
 import { ABILITY_NAMES, SKILL_NAMES } from '../labels'
 import { AbilityScores } from './AbilityScores'
 import { CheckList } from './CheckList'
 import { CoreStats } from './CoreStats'
+import { FeatureList } from './FeatureList'
 import styles from './Sheet.module.css'
 
 type SheetProps = {
@@ -35,6 +37,9 @@ export function Sheet({ character, content }: SheetProps) {
     ...sheet.skills[skill],
   }))
 
+  const featuresFrom = (source: SheetFeature['source']) =>
+    sheet.features.filter((feature) => feature.source === source)
+
   return (
     <article className={styles.sheet}>
       <h2>{character.name}</h2>
@@ -43,6 +48,11 @@ export function Sheet({ character, content }: SheetProps) {
       <div className={styles.checks}>
         <CheckList title="Saving throws" checks={savingThrows} />
         <CheckList title="Skills" checks={skills} />
+      </div>
+      <div className={styles.features}>
+        <FeatureList title="Species traits" features={featuresFrom('species')} />
+        <FeatureList title="Class features" features={featuresFrom('class')} />
+        <FeatureList title="Feats" features={featuresFrom('feat')} />
       </div>
     </article>
   )

@@ -9,6 +9,12 @@
   gap: var(--space-4);
 }
 
+.features {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
 @media (min-width: 40rem) {
   .checks {
     grid-template-columns: 1fr 2fr;
