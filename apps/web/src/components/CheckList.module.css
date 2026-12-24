@@ -1,0 +1,33 @@
+.box {
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background-color: var(--color-surface);
+}
+
+/* Splits into two columns when the box is wide enough, so skills do and saving throws don't. */
+.list {
+  columns: 14rem;
+  column-gap: var(--space-8);
+  margin-top: var(--space-2);
+}
+
+/* Marker, name, modifier. The marker's column is always there, so the names line up. */
+.check {
+  display: grid;
+  grid-template-columns: 1.25rem 1fr auto;
+  break-inside: avoid;
+}
+
+.proficient {
+  composes: check; /* everything .check has, plus: */
+  font-weight: bold;
+}
+
+.marker {
+  color: var(--color-accent);
+}
+
+.name {
+  grid-column: 2;
+}
