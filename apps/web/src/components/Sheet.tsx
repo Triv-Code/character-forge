@@ -1,6 +1,7 @@
 import { deriveCharacter, type Character, type Content } from '@character-forge/rules'
 
 import { AbilityScores } from './AbilityScores'
+import { CoreStats } from './CoreStats'
 
 type SheetProps = {
   character: Character
@@ -14,6 +15,7 @@ export function Sheet({ character, content }: SheetProps) {
   return (
     <article>
       <h2>{character.name}</h2>
+      <CoreStats sheet={sheet} />
       <AbilityScores scores={sheet.abilityScores} modifiers={sheet.abilityModifiers} />
     </article>
   )
