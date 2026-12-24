@@ -1,0 +1,9 @@
+.footer {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-4);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  /* The license links are long enough to overflow a phone. */
+  overflow-wrap: anywhere;
+}

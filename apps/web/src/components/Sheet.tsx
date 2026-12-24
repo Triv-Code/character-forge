@@ -11,6 +11,7 @@ import { ABILITY_NAMES, SKILL_NAMES } from '../labels'
 import { AbilityScores } from './AbilityScores'
 import { CheckList } from './CheckList'
 import { CoreStats } from './CoreStats'
+import styles from './Sheet.module.css'
 
 type SheetProps = {
   character: Character
@@ -35,12 +36,14 @@ export function Sheet({ character, content }: SheetProps) {
   }))
 
   return (
-    <article>
+    <article className={styles.sheet}>
       <h2>{character.name}</h2>
       <CoreStats sheet={sheet} />
       <AbilityScores scores={sheet.abilityScores} modifiers={sheet.abilityModifiers} />
-      <CheckList title="Saving throws" checks={savingThrows} />
-      <CheckList title="Skills" checks={skills} />
+      <div className={styles.checks}>
+        <CheckList title="Saving throws" checks={savingThrows} />
+        <CheckList title="Skills" checks={skills} />
+      </div>
     </article>
   )
 }

@@ -1,0 +1,56 @@
+/* Defaults for plain HTML elements. Anything specific to a component goes in its .module.css. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.5;
+}
+
+/* Browsers add their own margins to these. Clear them, and let each layout set its spacing. */
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ul {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: var(--text-xl);
+}
+
+h2 {
+  font-size: var(--text-2xl);
+}
+
+h3 {
+  color: var(--color-accent);
+  font-size: var(--text-lg);
+}
+
+ul {
+  padding: 0;
+  /* Not `none`: Safari's screen reader stops announcing the list as a list. */
+  list-style-type: '';
+}
+
+a {
+  color: var(--color-accent);
+}

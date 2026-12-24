@@ -1,0 +1,29 @@
+/* Every color, font and spacing step in the app. Components use these names, never raw values,
+   so changing the look (or adding the dark theme) happens here. */
+:root {
+  --color-page: #f3efea;
+  --color-surface: #fbf9f6;
+  --color-text: #2a2023;
+  --color-text-muted: #6b5c5f;
+  --color-border: #d9cfc8;
+  --color-accent: #8c2332;
+
+  /* System fonts for now; the final typefaces come later. */
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, sans-serif;
+
+  --text-sm: 0.8125rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.75rem;
+  --text-2xl: 2.25rem;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius: 3px;
+}
