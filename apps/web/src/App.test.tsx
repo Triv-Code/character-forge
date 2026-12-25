@@ -1,13 +1,21 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 
 import { App } from './App'
 
 describe('App', () => {
-  it('shows a sheet for each sample character', () => {
+  /** The name on each sheet shown. */
+  const sheets = () => screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+
+  it('starts with only the first character', () => {
     render(<App />)
-    const names = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
-    expect(names).toEqual(['Human Fighter', 'Dwarf Fighter', 'Wood Elf Fighter'])
+    expect(sheets()).toEqual(['Human Fighter'])
+  })
+
+  it('switches to the character the user picks', () => {
+    render(<App />)
+    fireEvent.change(screen.getByRole('combobox'), { target: { value: 'dwarf-fighter' } })
+    expect(sheets()).toEqual(['Dwarf Fighter'])
   })
 
   it('credits the SRD and links its license', () => {
