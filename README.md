@@ -23,7 +23,7 @@ npm run db:up      # Postgres 18 in Docker (nothing uses it yet)
 
 ## Status
 
-The rules engine works for level 1–3 Fighters. Next: the character sheet UI.
+The rules engine works for level 1–3 Fighters, and the web app shows the character sheet for three sample characters. Next: deploying it, and a dark theme.
 
 ## License and attribution
 

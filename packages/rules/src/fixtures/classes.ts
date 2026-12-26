@@ -24,6 +24,7 @@ export const fighter = {
       'insight',
       'intimidation',
       'perception',
+      'persuasion',
       'survival',
     ]),
   ],
@@ -40,7 +41,8 @@ export const fighter = {
       level: 1,
       name: 'Second Wind',
       description:
-        'As a Bonus Action, regain 1d10 + your Fighter level Hit Points. Two uses per Long Rest.',
+        'As a Bonus Action, regain 1d10 + your Fighter level Hit Points. Two uses; regain one on a ' +
+        'Short Rest, or all on a Long Rest.',
       grants: [],
     },
     {
@@ -58,7 +60,9 @@ export const fighter = {
     {
       level: 2,
       name: 'Tactical Mind',
-      description: 'Spend a use of Second Wind to add 1d10 to a failed ability check.',
+      description:
+        'When you fail an ability check, use Second Wind to add 1d10 to it. If it still fails, the ' +
+        'use isn’t spent.',
       grants: [],
     },
     {
