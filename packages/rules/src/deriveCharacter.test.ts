@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { deriveCharacter } from './deriveCharacter'
 import { content, dwarfFighter, humanFighter, woodElfFighter } from './fixtures'
-import type { CharacterChoices, GrantedSpell, SheetFeature } from './types'
+import type { Character, CharacterChoices, GrantedSpell, SheetFeature } from './types'
 
 // Every expected number below is worked out by hand from SRD 5.2, with the arithmetic in a
 // comment, so a failing test tells you whether the code or the expectation is wrong.
@@ -116,6 +116,27 @@ describe('deriveCharacter: Wood Elf Fighter (lineage spells by level)', () => {
     expect(sheet.darkvision).toBe(120)
     expect(sheet.speed).toBe(30)
     expect(sheet.spells).toEqual([{ spellId: 'dancing-lights', ability: 'wis' }])
+  })
+})
+
+describe('deriveCharacter: a level always adds at least 1 HP', () => {
+  /** Level 2 with the worst luck: Con 8 (-1), no Con from the background, and a rolled 1. */
+  const unlucky = ({ choices }: Character): CharacterChoices => ({
+    ...choices,
+    abilityScores: { ...choices.abilityScores, con: 8 },
+    levels: [choices.levels[0], { classId: 'fighter', hitPoints: 1, picks: {} }],
+    picks: { ...choices.picks, 'soldier-abilities': ['str', 'str', 'dex'] },
+  })
+
+  it('adds 1 HP when the roll plus Con is 0', () => {
+    const sheet = deriveCharacter(unlucky(humanFighter), content)
+    expect(sheet.abilityModifiers.con).toBe(-1)
+    expect(sheet.maxHp).toBe(10) // (10 - 1) + (1 - 1 = 0, so 1)
+  })
+
+  it('applies the minimum before Dwarven Toughness', () => {
+    const sheet = deriveCharacter(unlucky(dwarfFighter), content)
+    expect(sheet.maxHp).toBe(12) // (10 - 1 + Dwarf 1) + (1 - 1 = 0, so 1, + Dwarf 1)
   })
 })
 
