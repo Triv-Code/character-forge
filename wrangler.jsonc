@@ -1,0 +1,18 @@
+// Deploys the web app to Cloudflare Workers as static files. There's no server code: with no
+// `main` script, Cloudflare serves the build output directly.
+//
+// This file sits at the repo root, not in apps/web, so Cloudflare's build finds it beside the
+// lockfile and .nvmrc, and its default commands work.
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Must match the Worker's name in the Cloudflare dashboard, or the build fails.
+  "name": "character-forge",
+  "compatibility_date": "2026-12-26",
+  // Each deploy applies the domain, so the dashboard can't drift from the repo.
+  "routes": [{ "pattern": "dnd.trivcode.dev", "custom_domain": true }],
+  // Keeps the workers.dev address on as well.
+  "workers_dev": true,
+  "assets": { "directory": "./apps/web/dist" },
+  // Pull requests get their own preview URL. The block is required, but we have nothing to override.
+  "previews": {},
+}
