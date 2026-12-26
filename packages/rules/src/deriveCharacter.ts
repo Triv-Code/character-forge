@@ -136,8 +136,9 @@ function deriveClassLevels(levels: LevelUp[]): Record<string, number> {
 }
 
 /**
- * Hit points from every level, each using that level's own class's hit die. Every level also adds
- * the Con modifier and any per-level bonus (Dwarven Toughness: +1 per level).
+ * Hit points from every level, each using that level's own class's hit die. Every level adds the
+ * hit die result plus the Con modifier (at least 1), then any per-level bonus (Dwarven Toughness:
+ * +1 per level).
  */
 function deriveMaxHp(
   levels: LevelUp[],
@@ -151,7 +152,9 @@ function deriveMaxHp(
 
   return levels.reduce((total, levelUp, index) => {
     const { hitDie } = findById(content.classes, levelUp.classId, 'class')
-    return total + hitDieResult(levelUp, hitDie, index === 0) + conModifier + bonusPerLevel
+    const hitDieHp = hitDieResult(levelUp, hitDie, index === 0)
+    const hpGained = Math.max(1, hitDieHp + conModifier)
+    return total + hpGained + bonusPerLevel
   }, 0)
 }
 
