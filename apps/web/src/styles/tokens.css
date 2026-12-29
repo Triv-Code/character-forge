@@ -1,12 +1,17 @@
 /* Every color, font and spacing step in the app. Components use these names, never raw values,
-   so changing the look (or adding the dark theme) happens here. */
+   so changing the look happens here.
+
+   Each color is light-dark(light value, dark value). The browser picks one using `color-scheme`,
+   which follows the device unless <html> has a data-theme (set by ThemePicker.tsx). */
 :root {
-  --color-page: #f3efea;
-  --color-surface: #fbf9f6;
-  --color-text: #2a2023;
-  --color-text-muted: #6b5c5f;
-  --color-border: #d9cfc8;
-  --color-accent: #8c2332;
+  color-scheme: light dark;
+
+  --color-page: light-dark(#f3efea, #16171a);
+  --color-surface: light-dark(#fbf9f6, #202226);
+  --color-text: light-dark(#2a2023, #ececee);
+  --color-text-muted: light-dark(#6b5c5f, #a6a8ae);
+  --color-border: light-dark(#d9cfc8, #3a3d43);
+  --color-accent: light-dark(#8c2332, #d9ae62);
 
   /* System fonts for now; the final typefaces come later. */
   --font-heading: Georgia, 'Times New Roman', serif;
@@ -26,4 +31,12 @@
   --space-8: 2rem;
 
   --radius: 3px;
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }

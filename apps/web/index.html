@@ -6,6 +6,16 @@
     <!-- Keeps the site out of search results until it's ready to share. Remove it then. -->
     <meta name="robots" content="noindex" />
     <title>Character Forge</title>
+    <!-- Applies the saved theme before the first paint. Waiting for React would flash the other
+         theme. ThemePicker.tsx saves it, and starts from what this sets. -->
+    <script>
+      try {
+        const theme = localStorage.getItem('theme')
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme
+      } catch {
+        // Storage is blocked: follow the device.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

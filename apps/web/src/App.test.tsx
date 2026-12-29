@@ -18,6 +18,12 @@ describe('App', () => {
     expect(sheets()).toEqual(['Dwarf Fighter'])
   })
 
+  it('lets the user choose a theme', () => {
+    render(<App />)
+    fireEvent.click(screen.getByText('Light'))
+    expect(document.documentElement.dataset.theme).toBe('light')
+  })
+
   it('credits the SRD and links its license', () => {
     render(<App />)
     const footer = screen.getByRole('contentinfo') // the ARIA role of a page-level <footer>
