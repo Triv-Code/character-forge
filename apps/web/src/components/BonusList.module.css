@@ -13,14 +13,14 @@
 }
 
 /* Marker, name, modifier. The marker's column is always there, so the names line up. */
-.check {
+.row {
   display: grid;
   grid-template-columns: 1.25rem 1fr auto;
   break-inside: avoid;
 }
 
 .proficient {
-  composes: check; /* everything .check has, plus: */
+  composes: row; /* everything .row has, plus: */
   font-weight: bold;
 }
 

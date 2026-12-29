@@ -4,7 +4,7 @@
   gap: var(--space-4);
 }
 
-.checks {
+.bonuses {
   display: grid;
   gap: var(--space-4);
 }
@@ -16,7 +16,7 @@
 }
 
 @media (min-width: 40rem) {
-  .checks {
+  .bonuses {
     grid-template-columns: 1fr 2fr;
   }
 }
