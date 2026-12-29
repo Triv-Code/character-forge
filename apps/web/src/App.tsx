@@ -2,6 +2,7 @@ import styles from './App.module.css'
 import { CharacterPicker } from './components/CharacterPicker'
 import { Footer } from './components/Footer'
 import { Sheet } from './components/Sheet'
+import { ThemePicker } from './components/ThemePicker'
 import { characters, content } from './data'
 import { useState } from 'react'
 
@@ -11,7 +12,10 @@ export function App() {
   return (
     <>
       <main className={styles.page}>
-        <h1>Character Forge</h1>
+        <header className={styles.header}>
+          <h1>Character Forge</h1>
+          <ThemePicker />
+        </header>
         <CharacterPicker
           characters={characters}
           selectedId={selectedId}
