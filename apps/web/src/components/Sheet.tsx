@@ -1,7 +1,6 @@
 import {
   ABILITIES,
   deriveCharacter,
-  SKILL_ABILITIES,
   SKILLS,
   type Character,
   type Content,
@@ -10,7 +9,7 @@ import {
 
 import { ABILITY_NAMES, SKILL_NAMES } from '../labels'
 import { AbilityScores } from './AbilityScores'
-import { CheckList } from './CheckList'
+import { BonusList } from './BonusList'
 import { CoreStats } from './CoreStats'
 import { FeatureList } from './FeatureList'
 import styles from './Sheet.module.css'
@@ -32,8 +31,7 @@ export function Sheet({ character, content }: SheetProps) {
 
   const skills = SKILLS.map((skill) => ({
     id: skill,
-    // 'Stealth (Dex)': the first three letters are the usual short form of every ability.
-    label: `${SKILL_NAMES[skill]} (${ABILITY_NAMES[SKILL_ABILITIES[skill]].slice(0, 3)})`,
+    label: SKILL_NAMES[skill],
     ...sheet.skills[skill],
   }))
 
@@ -45,9 +43,9 @@ export function Sheet({ character, content }: SheetProps) {
       <h2>{character.name}</h2>
       <CoreStats sheet={sheet} />
       <AbilityScores scores={sheet.abilityScores} modifiers={sheet.abilityModifiers} />
-      <div className={styles.checks}>
-        <CheckList title="Saving throws" checks={savingThrows} />
-        <CheckList title="Skills" checks={skills} />
+      <div className={styles.bonuses}>
+        <BonusList title="Saving throws" bonuses={savingThrows} />
+        <BonusList title="Skills" bonuses={skills} />
       </div>
       <div className={styles.features}>
         <FeatureList title="Species traits" features={featuresFrom('species')} />

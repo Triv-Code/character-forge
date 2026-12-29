@@ -11,4 +11,4 @@
 - A deploy job in GitHub Actions: enforces "only after CI passes" in the workflow itself, but needs a Cloudflare API token stored in GitHub and extra setup for previews.
 - Cloudflare Pages: still works, but Cloudflare recommends Workers for new projects.
 
-**Consequences:** Same setup as the hub, with no deploy secrets in GitHub. Checks and deploys are separate, so the branch rules are what keep failing code from going live. Revisit in milestone 4, when the API and database migrations have to deploy in order.
+**Consequences:** Same setup as the hub, with no deploy secrets in GitHub. Checks and deploys are separate, so the branch rules are what keep failing code from going live. Revisit in milestone 5, when the API and database migrations have to deploy in order.

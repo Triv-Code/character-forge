@@ -1,33 +1,32 @@
 import type { CheckBonus } from '@character-forge/rules'
 
 import { formatModifier } from '../format'
-import styles from './CheckList.module.css'
+import styles from './BonusList.module.css'
 
 /** One row: a saving throw or a skill, ready to display. */
-export type Check = CheckBonus & {
+export type Bonus = CheckBonus & {
   id: string
-  /** 'Strength', or 'Stealth (Dex)' for a skill. */
   label: string
 }
 
-type CheckListProps = {
+type BonusListProps = {
   title: string
-  checks: Check[]
+  bonuses: Bonus[]
 }
 
-export function CheckList({ title, checks }: CheckListProps) {
+export function BonusList({ title, bonuses }: BonusListProps) {
   return (
     <section className={styles.box}>
       <h3>{title}</h3>
       <ul className={styles.list}>
-        {checks.map((check) => {
-          const name = check.label
-          const modifier = formatModifier(check.modifier)
-          const rowClass = check.proficient ? styles.proficient : styles.check
+        {bonuses.map((bonus) => {
+          const name = bonus.label
+          const modifier = formatModifier(bonus.modifier)
+          const rowClass = bonus.proficient ? styles.proficient : styles.row
 
           return (
-            <li key={check.id} className={rowClass}>
-              {check.proficient && (
+            <li key={bonus.id} className={rowClass}>
+              {bonus.proficient && (
                 <span className={styles.marker} role="img" aria-label="Proficient">
                   ●
                 </span>
